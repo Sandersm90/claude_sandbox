@@ -7,7 +7,8 @@ claude_cache/
 claude_config/
 
 # Workspace - contains agent projects
-workspace/
+workspace/*
+!workspace/.gitkeep
 
 # Docker
 *.log
