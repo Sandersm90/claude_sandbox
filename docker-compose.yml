@@ -1,0 +1,72 @@
+services:
+  claude-agent:
+    build: .
+    container_name: claude_code_sandbox
+
+    # Security measures
+    security_opt:
+      - no-new-privileges:true
+      - seccomp:unconfined  # Claude Code may need syscalls
+    read_only: false  # Claude Code needs write permissions in workspace
+
+    # Tmpfs for temporary files
+    tmpfs:
+      - /tmp
+      - /var/tmp
+
+    # Resource limits to prevent runaway processes
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 4G
+        reservations:
+          memory: 512M
+
+    # Network - leave enabled for composer/git/API calls
+    # Consider a firewall/proxy for production use
+    # network_mode: "none"  # Uncomment only for complete isolation
+
+    # Volumes - only mount workspace, NOT your home directory
+    volumes:
+      - ./workspace:/workspace
+      # For Claude Code cache and config
+      - claude_cache:/home/claudeuser/.cache
+      - claude_config:/home/claudeuser/.claude
+      # Mount your API key securely (not in the image!)
+      - ./secrets/.env:/home/claudeuser/.env:ro
+
+    environment:
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - ENABLE_BACKGROUND_TASKS=1
+      # For Claude Code native installer
+      - PATH=/home/claudeuser/.local/bin:${PATH}
+      # Suppress ALL interactive prompts
+      - IS_DEMO=true
+      - DISABLE_AUTOUPDATER=1
+      - DISABLE_TELEMETRY=1
+      - DISABLE_ERROR_REPORTING=1
+
+    # Start in interactive mode
+    stdin_open: true
+    tty: true
+
+    # User is already set in Dockerfile
+    # user: "1000:1000"  # NOT needed - Dockerfile handles this
+
+    # Work directory
+    working_dir: /workspace
+
+    # Restart policy - for agent farm use
+    restart: unless-stopped
+
+    # Logging limits to protect disk space
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  claude_cache:
+  claude_config:

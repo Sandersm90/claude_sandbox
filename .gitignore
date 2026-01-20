@@ -1,0 +1,13 @@
+# Secrets - NEVER commit!
+secrets/.env
+.env
+
+# Docker volumes
+claude_cache/
+claude_config/
+
+# Workspace - contains agent projects
+workspace/
+
+# Docker
+*.log
