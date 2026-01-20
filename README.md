@@ -14,27 +14,20 @@ nano secrets/.env  # Fill in your ANTHROPIC_API_KEY
 
 **Important**: Get your API key from [console.anthropic.com/settings/keys](https://console.anthropic.com/settings/keys)
 
-### 2. Activate the reviewed configuration
+### 2. Build and start the container
 
 ```bash
-cp Dockerfile.reviewed Dockerfile
-cp docker-compose.reviewed.yml docker-compose.yml
+docker compose build
+docker compose up -d
 ```
 
-### 3. Build and start the container
+### 3. Open a shell in the container
 
 ```bash
-docker-compose build
-docker-compose up -d
+docker compose exec claude-agent bash
 ```
 
-### 4. Open a shell in the container
-
-```bash
-docker-compose exec claude-agent bash
-```
-
-### 5. Test Claude Code
+### 4. Test Claude Code
 
 ```bash
 # Inside the container:
@@ -76,7 +69,7 @@ cc "Hello, create a test file in /workspace"
 The container already contains the agent farm repo:
 
 ```bash
-docker-compose exec claude-agent bash
+docker compose exec claude-agent bash
 cd claude_code_agent_farm
 # Use the farm scripts
 ```
@@ -86,7 +79,7 @@ cd claude_code_agent_farm
 ### API Key not working
 ```bash
 # Check if the env var is loaded:
-docker-compose exec claude-agent env | grep ANTHROPIC
+docker compose exec claude-agent env | grep ANTHROPIC
 ```
 
 ### Permission errors
@@ -97,9 +90,9 @@ sudo chown -R 1000:1000 ./workspace
 
 ### Container rebuild
 ```bash
-docker-compose down
-docker-compose build --no-cache
-docker-compose up -d
+docker compose down
+docker compose build --no-cache
+docker compose up -d
 ```
 
 ## Shortcuts
